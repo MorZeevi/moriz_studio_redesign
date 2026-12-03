@@ -1,5 +1,5 @@
 import Image from "./cms-image";
-import { type CSSProperties, Fragment } from "react";
+import { Fragment } from "react";
 import type { Project } from "@/content/projects";
 import { type Locale, localeConfig } from "@/i18n/config";
 import type { SiteContent } from "@/i18n/dictionaries";
@@ -145,7 +145,7 @@ export function ProjectsSection({
         </LiquidLink>
       </div>
       <div className={`${styles.list} ${styles.stackList}`}>
-        {projects.map((project, index) => {
+        {projects.map((project) => {
           const id = `project-${project.slug ?? project.id}`;
           // An empty description shows nothing, not a placeholder.
           const description = project.description;
@@ -154,14 +154,12 @@ export function ProjectsSection({
           const cms = project.summary !== undefined;
           const summary = cms ? project.summary : description;
           return (
-            // Strips and bodies are siblings so every strip sticks within
-            // the whole list and the strips pile up while scrolling.
+            // Each heading scrolls away with its project body.
             <Fragment key={project.id ?? project.slug}>
               <header
                 className={styles.stackHead}
                 data-stack-head=""
                 data-project-card={project.id}
-                style={{ "--stack-index": index } as CSSProperties}
               >
                 <Noise
                   patternSize={340}

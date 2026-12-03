@@ -416,11 +416,9 @@
   }
 }
 
-/* Home: project strips stick and pile up while their bodies scroll beneath. */
-/* The site header is pinned at every width, so the stack starts below it. */
+/* Only the Projects section heading pins; individual projects scroll normally. */
 .scrollSurface {
   --stack-top: var(--site-header-height, 4rem);
-  --stack-step: 2.25rem;
 }
 
 .stackList {
@@ -431,7 +429,6 @@
   /* Reserve space only while the sticky site header is visible. */
   .scrollSurface {
     --stack-top: var(--site-header-height, 6rem);
-    --stack-step: 3rem;
   }
 
   :global(body:has(.site-header[data-header-hidden])) .scrollSurface {
@@ -491,16 +488,10 @@
   block-size: calc(100% + var(--intro-reach));
 }
 
-/* ProjectScrollSurface measures --stack-intro and each --stack-offset so
-   every pinned strip shows its full name and description. */
+/* Earlier project headings must leave the screen with their content. */
 .stackHead {
-  position: sticky;
-  inset-block-start: calc(
-    var(--stack-top) +
-    var(--stack-intro, 0px) +
-    var(--stack-offset, var(--stack-index) * var(--stack-step))
-  );
-  z-index: calc(2 + var(--stack-index));
+  position: relative;
+  z-index: 1;
   isolation: isolate;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

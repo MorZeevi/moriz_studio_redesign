@@ -35,7 +35,6 @@ export const he = {
     desktopLinks: [
       { label: "פרויקטים", href: "#projects" },
       { label: "קצת עליי", href: "#about" },
-      { label: "שירותים", href: "/services" },
       { label: "איך מתחילים", href: "#getting-started" },
       { label: "מאמרים", href: "/articles" },
       { label: "שאלות ותשובות", href: "#faq" },
@@ -387,7 +386,7 @@ export const he = {
           src: "/videos/testimonial-asher-morgenstern.mp4",
           poster: "/videos/testimonial-asher-morgenstern-poster.webp",
         },
-        name: "אשר מורגנשטיין",
+        name: "אשר מורגנשטרן",
         role: "סמנכ״ל טכנולוגי, בינה מלאכותית בגובה העיניים",
         project: "אפיון ועיצוב מערכת למידה · AI פרקטי",
         image: {
