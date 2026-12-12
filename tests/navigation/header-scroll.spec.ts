@@ -206,7 +206,7 @@ const projectStack = (page: Page) =>
   });
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
-  test(`Projects follows navbar visibility and keeps wrapped strips aligned with ${reducedMotion} motion`, async ({
+  test(`Projects follows navbar visibility while project headings scroll normally with ${reducedMotion} motion`, async ({
     page,
   }, testInfo) => {
     await page.emulateMedia({ reducedMotion });
@@ -226,9 +226,13 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect
       .poll(async () => {
         const stack = await projectStack(page);
-        return stack.heads[0].top - stack.introBottom;
+        return stack.heads[0].bottom;
       })
-      .toBeCloseTo(0, 0);
+      .toBeLessThan(0);
+    await expect(page.locator("[data-stack-head]").first()).toHaveCSS(
+      "position",
+      "relative",
+    );
     expect((await projectStack(page)).topCoveredByIntro).toBe(true);
 
     if (process.env.LIQUID_REVIEW_CAPTURE) {
@@ -282,7 +286,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       })
       .toBeCloseTo(0, 0);
 
-    // A longer CMS description changes strip height after initial measurement.
+    // A longer CMS description remains in flow without pinning earlier titles.
     await page
       .locator("[data-stack-head] p")
       .first()
@@ -293,19 +297,17 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       .locator("[data-stack-head]")
       .nth(1)
       .evaluate(async (element) => {
-        // Use the non-sticky body to target the start of this project;
-        // the strip may already be pinned when the description grows.
         await new Promise<void>((resolve) =>
           requestAnimationFrame(() => resolve()),
         );
         const body = element.nextElementSibling;
-        if (!body) throw new Error("Missing project body");
+        const intro = document.querySelector("[data-stack-intro]");
+        if (!body || !intro) throw new Error("Missing project body or heading");
         scrollTo(
           0,
           scrollY +
             body.getBoundingClientRect().top -
-            element.getBoundingClientRect().height -
-            Number.parseFloat(getComputedStyle(element).top) +
+            intro.getBoundingClientRect().height +
             100,
         );
       });
@@ -316,10 +318,27 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect
       .poll(async () => {
         const stack = await projectStack(page);
-        return stack.heads[1].top - stack.heads[0].bottom;
+        return stack.heads[0].bottom;
+      })
+      .toBeLessThan(0);
+    expect((await projectStack(page)).topCoveredByIntro).toBe(true);
+
+    // The final project moves with the page instead of joining a pinned stack.
+    const lastHeading = page.locator("[data-stack-head]").last();
+    await lastHeading.evaluate((element) =>
+      scrollTo(0, scrollY + element.getBoundingClientRect().top - innerHeight / 2),
+    );
+    const before = await lastHeading.boundingBox();
+    const scrollBefore = await page.evaluate(() => scrollY);
+    await page.evaluate(() => scrollBy(0, 300));
+    await expect
+      .poll(async () => {
+        const after = await lastHeading.boundingBox();
+        const scrollAfter = await page.evaluate(() => scrollY);
+        return (before?.y ?? 0) - (after?.y ?? 0) - (scrollAfter - scrollBefore);
       })
       .toBeCloseTo(0, 0);
-    expect((await projectStack(page)).topCoveredByIntro).toBe(true);
+    await expect(lastHeading).toHaveCSS("position", "relative");
 
     if (process.env.LIQUID_REVIEW_CAPTURE)
       await page.screenshot({

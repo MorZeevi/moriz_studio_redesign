@@ -1,5 +1,11 @@
 # Projects surface brief
 
+Owner correction, 2026-12-03: individual homepage project headings scroll in
+normal flow at every width. They no longer accumulate above later projects and
+obscure the last project's content. Only the main Projects heading and collection
+link remain sticky on desktop, retaining the existing navbar clearance. The
+shared component applies this behavior to both languages; copy is unchanged.
+
 Owner update, 2026-10-22: the desktop case-study sidebar fills the available viewport height between the original 32px top and bottom gutters (`100dvh - 64px`) and stays sticky throughout gallery scrolling. The gallery shares the original top gutter; colored panels retain their original 24px inner top and bottom padding. Mobile retains normal flow and its original padding. Project information appears as open text without accordion controls or section headings. On homepage cards, the user-count label appears only when its value contains a number; status text such as “המערכת בהרצה” stands alone.
 
 Primary targets: homepage `#projects`, `/he/projects` and `/he/projects/[slug]`.
