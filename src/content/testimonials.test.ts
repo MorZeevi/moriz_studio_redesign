@@ -7,7 +7,7 @@ import { testimonialImageAlt } from "./testimonials.ts";
 const expected = {
   he: {
     elementor: "לוגו אלמנטור",
-    "asher-morgenstern": "אשר מורגנשטיין",
+    "asher-morgenstern": "אשר מורגנשטרן",
     "elbi-ben-shimol": "לוגו אלבי בן שימול",
     "rona-even": "לוגו אמא חוזרת לג׳ינס",
     "tal-lev": "טל לב",
