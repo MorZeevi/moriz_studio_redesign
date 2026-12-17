@@ -3,6 +3,11 @@ import { Fragment } from "react";
 import type { Project } from "@/content/projects";
 import { type Locale, localeConfig } from "@/i18n/config";
 import type { SiteContent } from "@/i18n/dictionaries";
+import {
+  mediaSrcSet,
+  mediaVariant,
+  transformableMedia,
+} from "@/lib/media-variants";
 import { PartyHeadingLight } from "./party-mode/party-heading-light";
 import { LiquidLink } from "./ui/liquid-link";
 import partyStyles from "./party-mode/party-mode.module.css";
@@ -39,11 +44,18 @@ export function ProjectMedia({
   project,
   label,
   large = false,
+  eager = false,
 }: {
   project: Project;
   label: string;
   large?: boolean;
+  eager?: boolean;
 }) {
+  // The desktop image takes 5/7 of the space left after the gutters and grid gap.
+  const sizes = large
+    ? "(min-width: 1440px) 1344px, 94vw"
+    : "(min-width: 64rem) calc((100vw - 6rem) * 5 / 7 - 2px), calc(100vw - 4rem - 2px)";
+  const { image } = project;
   return (
     <div className={styles.media}>
       {project.video ? (
@@ -54,17 +66,27 @@ export function ProjectMedia({
           className={styles.image}
           playing={!project.hoverMedia}
         />
-      ) : project.image ? (
+      ) : image && transformableMedia(image.src) ? (
+        // biome-ignore lint/performance/noImgElement: CMS variant widths must match their srcset descriptors.
+        <img
+          className={styles.cardCover}
+          alt={image.alt}
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "low" : undefined}
+          decoding="async"
+          sizes={sizes}
+          srcSet={mediaSrcSet(image.src, "card")}
+          src={mediaVariant(image.src, 1024, "card")}
+        />
+      ) : image ? (
         <Image
-          src={project.image.src}
-          alt={project.image.alt}
+          src={image.src}
+          alt={image.alt}
           fill
-          sizes={
-            large
-              ? "(min-width: 1440px) 1344px, 94vw"
-              : "(min-width: 960px) 54vw, 94vw"
-          }
+          sizes={sizes}
           className={styles.image}
+          loading={eager ? "eager" : undefined}
+          fetchPriority={eager ? "low" : undefined}
         />
       ) : (
         <div className={styles.mediaPlaceholder}>
@@ -75,11 +97,7 @@ export function ProjectMedia({
         <ProjectHoverMedia
           key={project.hoverMedia.src}
           media={project.hoverMedia}
-          sizes={
-            large
-              ? "(min-width: 1440px) 1344px, 94vw"
-              : "(min-width: 960px) 54vw, 94vw"
-          }
+          sizes={sizes}
         />
       )}
     </div>
@@ -145,7 +163,7 @@ export function ProjectsSection({
         </LiquidLink>
       </div>
       <div className={`${styles.list} ${styles.stackList}`}>
-        {projects.map((project) => {
+        {projects.map((project, index) => {
           const id = `project-${project.slug ?? project.id}`;
           // An empty description shows nothing, not a placeholder.
           const description = project.description;
@@ -153,6 +171,13 @@ export function ProjectsSection({
           // description under it. Static items have one description.
           const cms = project.summary !== undefined;
           const summary = cms ? project.summary : description;
+          const media = (
+            <ProjectMedia
+              project={project}
+              label={content.visualLabel}
+              eager={!plain && index === 0}
+            />
+          );
           return (
             // Each heading scrolls away with its project body.
             <Fragment key={project.id ?? project.slug}>
@@ -212,17 +237,11 @@ export function ProjectsSection({
                     label={content.viewProject}
                     title={project.title}
                   >
-                    <ProjectMedia
-                      project={project}
-                      label={content.visualLabel}
-                    />
+                    {media}
                   </ProjectMediaLink>
                 ) : (
                   <ProjectMediaSoon label={content.comingSoon}>
-                    <ProjectMedia
-                      project={project}
-                      label={content.visualLabel}
-                    />
+                    {media}
                   </ProjectMediaSoon>
                 )}
               </div>
